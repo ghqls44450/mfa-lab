@@ -1,0 +1,27 @@
+server:
+  port: ${SERVER_PORT:8088}
+
+spring:
+  application:
+    name: mfa-lab
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:15432/mfalab}
+    username: ${DB_USERNAME:mfalab}
+    password: ${DB_PASSWORD:mfalab}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:16379}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
