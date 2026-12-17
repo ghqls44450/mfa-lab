@@ -1,0 +1,52 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { login } from '../api/auth'
+import { toApiError } from '../api/client'
+import { AuthCard } from '../components/AuthCard'
+import { Button } from '../components/Button'
+import { TextField } from '../components/TextField'
+import { useAuthStore } from '../store/auth'
+
+export default function LoginPage() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const signedUp = (location.state as { signedUp?: boolean } | null)?.signedUp
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+    try {
+      const res = await login(email, password)
+      useAuthStore.getState().setAccessToken(res.accessToken)
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      setError(toApiError(err)?.message ?? '잠시 후 다시 시도해 주세요')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <AuthCard title="로그인" subtitle="mfa-lab">
+      {signedUp && (
+        <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">가입이 완료됐습니다. 로그인해 주세요.</p>
+      )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <TextField id="email" label="이메일" type="email" autoComplete="username" required
+          value={email} onChange={(e) => setEmail(e.target.value)} />
+        <TextField id="password" label="비밀번호" type="password" autoComplete="current-password" required
+          value={password} onChange={(e) => setPassword(e.target.value)} />
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <Button type="submit" disabled={submitting}>{submitting ? '로그인 중...' : '로그인'}</Button>
+      </form>
+      <p className="mt-6 text-center text-sm text-slate-500">
+        계정이 없나요? <Link to="/signup" className="font-medium text-slate-900 underline">회원가입</Link>
+      </p>
+    </AuthCard>
+  )
+}
