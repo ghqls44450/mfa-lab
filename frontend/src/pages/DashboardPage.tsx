@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { fetchMe, logout } from '../api/auth'
 import { Button } from '../components/Button'
 import { useAuthStore } from '../store/auth'
@@ -53,6 +53,14 @@ export default function DashboardPage() {
               {me?.mfaEnabled ? '켜짐' : '꺼짐'}
             </span>
           </div>
+          {me && !me.mfaEnabled && (
+            <Link
+              to="/settings/security/mfa/setup"
+              className="mt-5 inline-block rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            >
+              2단계 인증 설정
+            </Link>
+          )}
         </div>
       </section>
     </main>

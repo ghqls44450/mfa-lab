@@ -5,6 +5,7 @@ import { refreshAccessToken } from './api/client'
 import { GuestOnly, RequireAuth } from './components/RouteGuards'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
+import MfaSetupPage from './pages/MfaSetupPage'
 import SignupPage from './pages/SignupPage'
 import { useAuthStore } from './store/auth'
 
@@ -39,6 +40,7 @@ export default function App() {
       </Route>
       <Route element={<RequireAuth />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/settings/security/mfa/setup" element={<MfaSetupPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
