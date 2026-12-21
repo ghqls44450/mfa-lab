@@ -20,3 +20,15 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
 
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_family ON refresh_tokens (family_id);
 CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user ON refresh_tokens (user_id);
+
+CREATE TABLE IF NOT EXISTS user_totp (
+    id                 BIGSERIAL PRIMARY KEY,
+    user_id            BIGINT      NOT NULL UNIQUE REFERENCES users (id),
+    secret_ciphertext  BYTEA       NOT NULL,
+    secret_nonce       BYTEA       NOT NULL,
+    key_version        INT         NOT NULL,
+    status             VARCHAR(20) NOT NULL,
+    pending_expires_at TIMESTAMPTZ,
+    last_used_step     BIGINT      NOT NULL DEFAULT 0,
+    activated_at       TIMESTAMPTZ
+);
