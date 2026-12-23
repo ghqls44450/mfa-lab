@@ -42,6 +42,11 @@ public class User {
         this.updatedAt = now;
     }
 
+    public void enableMfa(Instant now) {
+        this.mfaEnabled = true;
+        this.updatedAt = now;
+    }
+
     public Long getId() {
         return id;
     }

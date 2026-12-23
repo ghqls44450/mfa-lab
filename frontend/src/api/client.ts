@@ -35,16 +35,10 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-const NO_RETRY = ['/api/auth/login', '/api/auth/signup', '/api/auth/refresh']
-
 api.interceptors.response.use(undefined, async (error: AxiosError) => {
   const original = error.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined
-  if (
-    error.response?.status !== 401 ||
-    !original ||
-    original._retried ||
-    NO_RETRY.some((path) => original.url?.startsWith(path))
-  ) {
+  // 비밀번호나 OTP가 틀려도 401이 오므로 상태 코드가 아니라 에러 코드로 구분한다
+  if (toApiError(error)?.code !== 'AUTH_REQUIRED' || !original || original._retried) {
     return Promise.reject(error)
   }
 

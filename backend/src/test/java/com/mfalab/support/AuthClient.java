@@ -60,6 +60,14 @@ public class AuthClient {
         return rest.exchange("/api/me", HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class);
     }
 
+    public ResponseEntity<JsonNode> enrollStart(String accessToken) {
+        return post("/api/mfa/enroll/start", null, accessToken);
+    }
+
+    public ResponseEntity<JsonNode> enrollConfirm(String accessToken, String code) {
+        return post("/api/mfa/enroll/confirm", Map.of("code", code), accessToken);
+    }
+
     public static String refreshCookieHeader(ResponseEntity<?> response) {
         List<String> cookies = response.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE);
         return cookies.stream()

@@ -14,7 +14,8 @@ import java.lang.annotation.Target;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
                 "mfalab.auth.jwt-secret=Yb5oj0RWYIGZSyNChvDeyc9Dzsf8IPElCUrnKpV/5YY=",
-                "mfalab.auth.refresh-cookie-secure=false"
+                "mfalab.auth.refresh-cookie-secure=false",
+                "mfalab.crypto.keys.1=dGVzdC1vbmx5LWVuY3J5cHRpb24ta2V5LTMyLWJ5dGU="
         })
 @Import(TestcontainersConfig.class)
 public @interface IntegrationTest {

@@ -26,6 +26,13 @@ mfalab:
     access-token-ttl: 15m
     refresh-token-ttl: 14d
     refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}
+  crypto:
+    current-key-version: 1
+    keys:
+      1: ${MFA_ENCRYPTION_KEY}
+  mfa:
+    issuer: mfa-lab
+    enroll-ttl: 10m
 
 management:
   endpoints:
