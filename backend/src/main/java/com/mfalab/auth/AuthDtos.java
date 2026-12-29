@@ -1,7 +1,9 @@
 package com.mfalab.auth;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -20,10 +22,18 @@ public final class AuthDtos {
     public record LoginRequest(@NotBlank String email, @NotBlank String password) {
     }
 
-    public record LoginResponse(String status, String accessToken) {
+    public record MfaVerifyRequest(@NotBlank String mfaToken, @NotNull @Pattern(regexp = "[0-9]{6}") String code) {
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record LoginResponse(String status, String accessToken, String mfaToken) {
 
         static LoginResponse authenticated(String accessToken) {
-            return new LoginResponse("AUTHENTICATED", accessToken);
+            return new LoginResponse("AUTHENTICATED", accessToken, null);
+        }
+
+        static LoginResponse mfaRequired(String mfaToken) {
+            return new LoginResponse("MFA_REQUIRED", null, mfaToken);
         }
     }
 

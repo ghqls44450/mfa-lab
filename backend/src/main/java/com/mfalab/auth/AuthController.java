@@ -2,6 +2,7 @@ package com.mfalab.auth;
 
 import com.mfalab.auth.AuthDtos.LoginRequest;
 import com.mfalab.auth.AuthDtos.LoginResponse;
+import com.mfalab.auth.AuthDtos.MfaVerifyRequest;
 import com.mfalab.auth.AuthDtos.SignupRequest;
 import com.mfalab.auth.AuthDtos.TokenResponse;
 import com.mfalab.common.BusinessException;
@@ -37,7 +38,19 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        AuthService.Session session = authService.login(request.email(), request.password());
+        AuthService.LoginResult result = authService.login(request.email(), request.password());
+        if (result.mfaToken() != null) {
+            return ResponseEntity.ok(LoginResponse.mfaRequired(result.mfaToken()));
+        }
+        return authenticated(result.session());
+    }
+
+    @PostMapping("/mfa/verify")
+    public ResponseEntity<LoginResponse> verifyMfa(@Valid @RequestBody MfaVerifyRequest request) {
+        return authenticated(authService.completeMfaLogin(request.mfaToken(), request.code()));
+    }
+
+    private ResponseEntity<LoginResponse> authenticated(AuthService.Session session) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, refreshCookies.create(session.refreshToken()).toString())
                 .body(LoginResponse.authenticated(session.accessToken()));
