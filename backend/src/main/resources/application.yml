@@ -25,6 +25,7 @@ mfalab:
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m
     refresh-token-ttl: 14d
+    mfa-token-ttl: 5m
     refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}
   crypto:
     current-key-version: 1

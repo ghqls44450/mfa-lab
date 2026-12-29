@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { login } from '../api/auth'
+import { login, verifyMfa } from '../api/auth'
 import { toApiError } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
 import { Button } from '../components/Button'
+import { OtpInput } from '../components/OtpInput'
 import { TextField } from '../components/TextField'
 import { useAuthStore } from '../store/auth'
 
@@ -15,6 +16,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [mfaToken, setMfaToken] = useState<string | null>(null)
+  const [code, setCode] = useState('')
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -22,6 +25,11 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const res = await login(email, password)
+      if (res.status === 'MFA_REQUIRED') {
+        setCode('')
+        setMfaToken(res.mfaToken)
+        return
+      }
       useAuthStore.getState().setAccessToken(res.accessToken)
       navigate('/dashboard', { replace: true })
     } catch (err) {
@@ -29,6 +37,43 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  async function handleVerify(value: string) {
+    if (submitting || !mfaToken) return
+    setError(null)
+    setSubmitting(true)
+    try {
+      const res = await verifyMfa(mfaToken, value)
+      useAuthStore.getState().setAccessToken(res.accessToken)
+      navigate('/dashboard', { replace: true })
+    } catch (err) {
+      const apiError = toApiError(err)
+      setCode('')
+      // 임시 번호표가 만료되면 비밀번호부터 다시 입력해야 한다
+      if (apiError?.code === 'MFA_TOKEN_INVALID') backToPassword()
+      setError(apiError?.message ?? '잠시 후 다시 시도해 주세요')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  function backToPassword() {
+    setMfaToken(null)
+    setPassword('')
+    setError(null)
+  }
+
+  if (mfaToken) {
+    return (
+      <AuthCard title="2단계 인증" subtitle="인증 앱에 표시된 6자리 코드를 입력해 주세요">
+        <div className="space-y-4">
+          <OtpInput value={code} onChange={setCode} onComplete={handleVerify} disabled={submitting} />
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          <Button variant="secondary" onClick={backToPassword}>로그인으로 돌아가기</Button>
+        </div>
+      </AuthCard>
+    )
   }
 
   return (

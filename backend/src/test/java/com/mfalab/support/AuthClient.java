@@ -68,6 +68,10 @@ public class AuthClient {
         return post("/api/mfa/enroll/confirm", Map.of("code", code), accessToken);
     }
 
+    public ResponseEntity<JsonNode> mfaVerify(String mfaToken, String code) {
+        return post("/api/auth/mfa/verify", Map.of("mfaToken", mfaToken, "code", code), null);
+    }
+
     public static String refreshCookieHeader(ResponseEntity<?> response) {
         List<String> cookies = response.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE);
         return cookies.stream()

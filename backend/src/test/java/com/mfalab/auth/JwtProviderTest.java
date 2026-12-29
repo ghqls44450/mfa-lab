@@ -51,12 +51,22 @@ class JwtProviderTest {
     }
 
     @Test
+    void mfaTokenAndAccessTokenAreNotInterchangeable() {
+        String mfaToken = provider.issueMfaToken(42L);
+        String accessToken = provider.issueAccessToken(42L);
+
+        assertThat(provider.parseMfaToken(mfaToken)).contains(42L);
+        assertThat(provider.parseAccessToken(mfaToken)).isEmpty();
+        assertThat(provider.parseMfaToken(accessToken)).isEmpty();
+    }
+
+    @Test
     void garbageIsRejected() {
         assertThat(provider.parseAccessToken("not-a-jwt")).isEmpty();
         assertThat(provider.parseAccessToken("")).isEmpty();
     }
 
     private static AuthProperties properties(String secret) {
-        return new AuthProperties(secret, Duration.ofMinutes(15), Duration.ofDays(14), true);
+        return new AuthProperties(secret, Duration.ofMinutes(15), Duration.ofDays(14), Duration.ofMinutes(5), true);
     }
 }

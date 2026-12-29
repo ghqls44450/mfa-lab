@@ -69,6 +69,14 @@ public class UserTotp {
         this.activatedAt = now;
     }
 
+    public boolean isActive() {
+        return status == TotpStatus.ACTIVE;
+    }
+
+    public void recordUsedStep(long usedStep) {
+        this.lastUsedStep = usedStep;
+    }
+
     public boolean isConfirmable(Instant now) {
         return status == TotpStatus.PENDING && pendingExpiresAt.isAfter(now);
     }
