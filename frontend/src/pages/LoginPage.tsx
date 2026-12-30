@@ -52,7 +52,11 @@ export default function LoginPage() {
       setCode('')
       // 임시 번호표가 만료되면 비밀번호부터 다시 입력해야 한다
       if (apiError?.code === 'MFA_TOKEN_INVALID') backToPassword()
-      setError(apiError?.message ?? '잠시 후 다시 시도해 주세요')
+      setError(
+        apiError?.retryAfterSeconds
+          ? `코드를 여러 번 시도했습니다. ${formatWait(apiError.retryAfterSeconds)} 뒤에 다시 시도해 주세요`
+          : (apiError?.message ?? '잠시 후 다시 시도해 주세요'),
+      )
     } finally {
       setSubmitting(false)
     }
@@ -94,4 +98,8 @@ export default function LoginPage() {
       </p>
     </AuthCard>
   )
+}
+
+function formatWait(seconds: number) {
+  return seconds < 60 ? `${seconds}초` : `${Math.ceil(seconds / 60)}분`
 }

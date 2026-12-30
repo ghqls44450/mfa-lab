@@ -34,6 +34,8 @@ mfalab:
   mfa:
     issuer: mfa-lab
     enroll-ttl: 10m
+    max-attempts: 5
+    attempt-window: 5m
 
 management:
   endpoints:

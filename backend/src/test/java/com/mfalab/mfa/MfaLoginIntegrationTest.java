@@ -109,7 +109,54 @@ class MfaLoginIntegrationTest {
         nextStep();
         String code = totp.now(secret);
         String mfaToken = loginAndGetMfaToken();
-        int requests = 8;
+        List<HttpStatusCode> statuses = verifyConcurrently(5, mfaToken, code);
+
+        assertThat(statuses).filteredOn(HttpStatus.OK::equals).hasSize(1);
+        assertThat(statuses).filteredOn(HttpStatus.UNAUTHORIZED::equals).hasSize(4);
+    }
+
+    // 새 임시 번호표를 받아도 횟수는 이어진다. 막힌 동안에는 맞는 코드도 거부한다
+    @Test
+    void newMfaTokenDoesNotResetAttempts() {
+        nextStep();
+        for (int i = 0; i < 5; i++) {
+            assertError(client.mfaVerify(loginAndGetMfaToken(), wrongCode()), "MFA_INVALID_CODE");
+        }
+
+        ResponseEntity<JsonNode> blocked = client.mfaVerify(loginAndGetMfaToken(), totp.now(secret));
+
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(blocked.getBody().path("code").asText()).isEqualTo("MFA_TOO_MANY_ATTEMPTS");
+        assertThat(blocked.getBody().path("retryAfterSeconds").asLong()).isBetween(1L, 300L);
+        assertThat(blocked.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isNotNull();
+    }
+
+    @Test
+    void successResetsAttempts() {
+        for (int round = 0; round < 2; round++) {
+            nextStep();
+            for (int i = 0; i < 4; i++) {
+                assertError(client.mfaVerify(loginAndGetMfaToken(), wrongCode()), "MFA_INVALID_CODE");
+            }
+            assertThat(client.mfaVerify(loginAndGetMfaToken(), totp.now(secret)).getStatusCode())
+                    .isEqualTo(HttpStatus.OK);
+        }
+    }
+
+    // 동시에 여러 개를 찍어도 5개까지만 검사한다
+    @Test
+    void onlyFiveConcurrentGuessesAreChecked() throws Exception {
+        List<HttpStatusCode> statuses = verifyConcurrently(20, loginAndGetMfaToken(), wrongCode());
+
+        assertThat(statuses).filteredOn(HttpStatus.UNAUTHORIZED::equals).hasSize(5);
+        assertThat(statuses).filteredOn(HttpStatus.TOO_MANY_REQUESTS::equals).hasSize(15);
+    }
+
+    private String wrongCode() {
+        return totp.generate(secret, totp.currentStep() + 5);
+    }
+
+    private List<HttpStatusCode> verifyConcurrently(int requests, String mfaToken, String code) throws Exception {
         CountDownLatch ready = new CountDownLatch(requests);
         CountDownLatch go = new CountDownLatch(1);
 
@@ -130,8 +177,7 @@ class MfaLoginIntegrationTest {
         for (Future<HttpStatusCode> result : results) {
             statuses.add(result.get());
         }
-        assertThat(statuses).filteredOn(HttpStatus.OK::equals).hasSize(1);
-        assertThat(statuses).filteredOn(HttpStatus.UNAUTHORIZED::equals).hasSize(requests - 1);
+        return statuses;
     }
 
     @Test
