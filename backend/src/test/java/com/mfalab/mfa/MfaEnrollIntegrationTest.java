@@ -60,7 +60,7 @@ class MfaEnrollIntegrationTest {
 
         ResponseEntity<JsonNode> confirm = client.enrollConfirm(accessToken, totp.now(secret));
 
-        assertThat(confirm.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(confirm.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(client.me(accessToken).getBody().path("mfaEnabled").asBoolean()).isTrue();
         UserTotp saved = savedTotp();
         assertThat(saved.getStatus()).isEqualTo(TotpStatus.ACTIVE);
@@ -101,7 +101,7 @@ class MfaEnrollIntegrationTest {
         assertThat(confirm.getBody().path("code").asText()).isEqualTo("MFA_INVALID_CODE");
         assertThat(savedTotp().getStatus()).isEqualTo(TotpStatus.PENDING);
         assertThat(client.enrollConfirm(accessToken, totp.now(secret)).getStatusCode())
-                .isEqualTo(HttpStatus.NO_CONTENT);
+                .isEqualTo(HttpStatus.OK);
     }
 
     @Test
@@ -121,7 +121,7 @@ class MfaEnrollIntegrationTest {
 
         byte[] restarted = startAndGetSecret();
         assertThat(client.enrollConfirm(accessToken, totp.now(restarted)).getStatusCode())
-                .isEqualTo(HttpStatus.NO_CONTENT);
+                .isEqualTo(HttpStatus.OK);
     }
 
     @Test
@@ -137,7 +137,7 @@ class MfaEnrollIntegrationTest {
         assertThat(second).isNotEqualTo(first);
         assertError(client.enrollConfirm(accessToken, totp.now(first)), HttpStatus.UNAUTHORIZED, "MFA_INVALID_CODE");
         assertThat(client.enrollConfirm(accessToken, totp.now(second)).getStatusCode())
-                .isEqualTo(HttpStatus.NO_CONTENT);
+                .isEqualTo(HttpStatus.OK);
     }
 
     @Test
