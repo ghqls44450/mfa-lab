@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class MfaEnrollService {
@@ -25,6 +26,7 @@ public class MfaEnrollService {
     private final QrCodeGenerator qrCodeGenerator;
     private final Totp totp;
     private final MfaProperties properties;
+    private final RecoveryCodeService recoveryCodeService;
     private final Clock clock;
 
     public MfaEnrollService(UserRepository userRepository,
@@ -34,6 +36,7 @@ public class MfaEnrollService {
                             QrCodeGenerator qrCodeGenerator,
                             Totp totp,
                             MfaProperties properties,
+                            RecoveryCodeService recoveryCodeService,
                             Clock clock) {
         this.userRepository = userRepository;
         this.userTotpRepository = userTotpRepository;
@@ -42,6 +45,7 @@ public class MfaEnrollService {
         this.qrCodeGenerator = qrCodeGenerator;
         this.totp = totp;
         this.properties = properties;
+        this.recoveryCodeService = recoveryCodeService;
         this.clock = clock;
     }
 
@@ -63,7 +67,7 @@ public class MfaEnrollService {
     }
 
     @Transactional
-    public void confirm(Long userId, String code) {
+    public List<String> confirm(Long userId, String code) {
         User user = lockUserWithoutMfa(userId);
         Instant now = clock.instant();
         UserTotp userTotp = userTotpRepository.findByUserId(userId)
@@ -76,6 +80,7 @@ public class MfaEnrollService {
 
         userTotp.activate(usedStep, now);
         user.enableMfa(now);
+        return recoveryCodeService.issue(userId);
     }
 
     // 같은 사용자의 시작·확인 요청이 겹치지 않도록 사용자 행을 잠근다

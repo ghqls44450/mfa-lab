@@ -32,3 +32,12 @@ CREATE TABLE IF NOT EXISTS user_totp (
     last_used_step     BIGINT      NOT NULL DEFAULT 0,
     activated_at       TIMESTAMPTZ
 );
+
+CREATE TABLE IF NOT EXISTS recovery_codes (
+    id         BIGSERIAL PRIMARY KEY,
+    user_id    BIGINT      NOT NULL REFERENCES users (id),
+    code_hash  VARCHAR(64) NOT NULL,
+    used_at    TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL,
+    UNIQUE (user_id, code_hash)
+);

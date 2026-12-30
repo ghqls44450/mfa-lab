@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { login, verifyMfa } from '../api/auth'
+import { login, recoverMfa, verifyMfa } from '../api/auth'
 import { toApiError } from '../api/client'
 import { AuthCard } from '../components/AuthCard'
 import { Button } from '../components/Button'
@@ -18,6 +18,8 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
   const [mfaToken, setMfaToken] = useState<string | null>(null)
   const [code, setCode] = useState('')
+  const [useRecovery, setUseRecovery] = useState(false)
+  const [recoveryCode, setRecoveryCode] = useState('')
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -44,7 +46,7 @@ export default function LoginPage() {
     setError(null)
     setSubmitting(true)
     try {
-      const res = await verifyMfa(mfaToken, value)
+      const res = useRecovery ? await recoverMfa(mfaToken, value) : await verifyMfa(mfaToken, value)
       useAuthStore.getState().setAccessToken(res.accessToken)
       navigate('/dashboard', { replace: true })
     } catch (err) {
@@ -62,18 +64,44 @@ export default function LoginPage() {
     }
   }
 
+  function toggleRecovery() {
+    setUseRecovery(!useRecovery)
+    setCode('')
+    setRecoveryCode('')
+    setError(null)
+  }
+
   function backToPassword() {
     setMfaToken(null)
+    setUseRecovery(false)
+    setRecoveryCode('')
     setPassword('')
     setError(null)
   }
 
   if (mfaToken) {
     return (
-      <AuthCard title="2단계 인증" subtitle="인증 앱에 표시된 6자리 코드를 입력해 주세요">
+      <AuthCard title="2단계 인증" subtitle={useRecovery ? '보관해 둔 복구 코드를 입력해 주세요' : '인증 앱에 표시된 6자리 코드를 입력해 주세요'}>
         <div className="space-y-4">
-          <OtpInput value={code} onChange={setCode} onComplete={handleVerify} disabled={submitting} />
+          {useRecovery ? (
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void handleVerify(recoveryCode)
+              }}
+            >
+              <TextField id="recoveryCode" label="복구 코드" autoComplete="off" required placeholder="XXXX-XXXX-XXXX-XXXX"
+                value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value)} />
+              <Button type="submit" disabled={submitting}>확인</Button>
+            </form>
+          ) : (
+            <OtpInput value={code} onChange={setCode} onComplete={handleVerify} disabled={submitting} />
+          )}
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          <button type="button" onClick={toggleRecovery} className="text-sm text-slate-500 underline">
+            {useRecovery ? '인증 앱 코드로 로그인' : '휴대폰이 없나요? 복구 코드 사용'}
+          </button>
           <Button variant="secondary" onClick={backToPassword}>로그인으로 돌아가기</Button>
         </div>
       </AuthCard>

@@ -6,6 +6,7 @@ import { confirmEnroll, startEnroll, type EnrollStart } from '../api/mfa'
 import { AuthCard } from '../components/AuthCard'
 import { Button } from '../components/Button'
 import { OtpInput } from '../components/OtpInput'
+import { RecoveryCodes } from '../components/RecoveryCodes'
 import { useAuthStore } from '../store/auth'
 
 const steps = ['QR 스캔', '코드 확인']
@@ -19,6 +20,7 @@ export default function MfaSetupPage() {
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null)
   const started = useRef(false)
 
   const start = useCallback(async () => {
@@ -60,9 +62,8 @@ export default function MfaSetupPage() {
     setError(null)
     setSubmitting(true)
     try {
-      await confirmEnroll(value)
-      useAuthStore.getState().setMe(await fetchMe())
-      navigate('/dashboard', { replace: true })
+      // 복구 코드는 다시 볼 수 없으므로 화면을 떠나지 않고 먼저 보여준다
+      setRecoveryCodes(await confirmEnroll(value))
     } catch (err) {
       setCode('')
       setError(toApiError(err)?.message ?? '잠시 후 다시 시도해 주세요')
@@ -78,6 +79,24 @@ export default function MfaSetupPage() {
     } catch {
       setError('복사하지 못했습니다. 키를 직접 선택해 주세요')
     }
+  }
+
+  async function handleDone() {
+    try {
+      useAuthStore.getState().setMe(await fetchMe())
+    } catch {
+      // 비워 두면 대시보드가 다시 불러온다
+      useAuthStore.setState({ me: null })
+    }
+    navigate('/dashboard', { replace: true })
+  }
+
+  if (recoveryCodes) {
+    return (
+      <AuthCard title="복구 코드">
+        <RecoveryCodes codes={recoveryCodes} onDone={handleDone} />
+      </AuthCard>
+    )
   }
 
   const expired = enroll !== null && remaining <= 0

@@ -79,10 +79,21 @@ public class AuthService {
 
     @Transactional
     public Session completeMfaLogin(String mfaToken, String code) {
-        Long userId = jwtProvider.parseMfaToken(mfaToken)
-                .orElseThrow(() -> new BusinessException(ErrorCode.MFA_TOKEN_INVALID));
+        Long userId = userIdOf(mfaToken);
         mfaVerifyService.verify(userId, code);
         return startSession(userId);
+    }
+
+    @Transactional
+    public Session completeRecoveryLogin(String mfaToken, String recoveryCode) {
+        Long userId = userIdOf(mfaToken);
+        mfaVerifyService.verifyRecoveryCode(userId, recoveryCode);
+        return startSession(userId);
+    }
+
+    private Long userIdOf(String mfaToken) {
+        return jwtProvider.parseMfaToken(mfaToken)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MFA_TOKEN_INVALID));
     }
 
     @Transactional(noRollbackFor = BusinessException.class)

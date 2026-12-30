@@ -72,6 +72,10 @@ public class AuthClient {
         return post("/api/auth/mfa/verify", Map.of("mfaToken", mfaToken, "code", code), null);
     }
 
+    public ResponseEntity<JsonNode> mfaRecovery(String mfaToken, String recoveryCode) {
+        return post("/api/auth/mfa/recovery", Map.of("mfaToken", mfaToken, "recoveryCode", recoveryCode), null);
+    }
+
     public static String refreshCookieHeader(ResponseEntity<?> response) {
         List<String> cookies = response.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE);
         return cookies.stream()

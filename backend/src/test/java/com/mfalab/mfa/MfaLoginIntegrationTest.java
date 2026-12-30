@@ -51,7 +51,7 @@ class MfaLoginIntegrationTest {
         String accessToken = client.signupAndLogin(email).getBody().path("accessToken").asText();
         secret = Base32.decode(client.enrollStart(accessToken).getBody().path("manualKey").asText());
         enrollCode = totp.now(secret);
-        assertThat(client.enrollConfirm(accessToken, enrollCode).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(client.enrollConfirm(accessToken, enrollCode).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     // 비밀번호만 맞으면 임시 번호표만 주고, 진짜 출입증과 재발급권은 주지 않는다

@@ -25,6 +25,9 @@ public final class AuthDtos {
     public record MfaVerifyRequest(@NotBlank String mfaToken, @NotNull @Pattern(regexp = "[0-9]{6}") String code) {
     }
 
+    public record MfaRecoveryRequest(@NotBlank String mfaToken, @NotBlank @Size(max = 64) String recoveryCode) {
+    }
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record LoginResponse(String status, String accessToken, String mfaToken) {
 

@@ -2,6 +2,7 @@ package com.mfalab.auth;
 
 import com.mfalab.auth.AuthDtos.LoginRequest;
 import com.mfalab.auth.AuthDtos.LoginResponse;
+import com.mfalab.auth.AuthDtos.MfaRecoveryRequest;
 import com.mfalab.auth.AuthDtos.MfaVerifyRequest;
 import com.mfalab.auth.AuthDtos.SignupRequest;
 import com.mfalab.auth.AuthDtos.TokenResponse;
@@ -48,6 +49,11 @@ public class AuthController {
     @PostMapping("/mfa/verify")
     public ResponseEntity<LoginResponse> verifyMfa(@Valid @RequestBody MfaVerifyRequest request) {
         return authenticated(authService.completeMfaLogin(request.mfaToken(), request.code()));
+    }
+
+    @PostMapping("/mfa/recovery")
+    public ResponseEntity<LoginResponse> recoverMfa(@Valid @RequestBody MfaRecoveryRequest request) {
+        return authenticated(authService.completeRecoveryLogin(request.mfaToken(), request.recoveryCode()));
     }
 
     private ResponseEntity<LoginResponse> authenticated(AuthService.Session session) {

@@ -10,6 +10,7 @@ public enum ErrorCode {
     REFRESH_INVALID(HttpStatus.UNAUTHORIZED, "다시 로그인해 주세요"),
     MFA_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "인증 시간이 지났습니다. 다시 로그인해 주세요"),
     MFA_INVALID_CODE(HttpStatus.UNAUTHORIZED, "코드가 올바르지 않습니다"),
+    MFA_INVALID_RECOVERY_CODE(HttpStatus.UNAUTHORIZED, "복구 코드가 올바르지 않거나 이미 사용했습니다"),
     MFA_TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS, "코드를 여러 번 시도했습니다. 잠시 후 다시 시도해 주세요"),
     MFA_ALREADY_ENABLED(HttpStatus.CONFLICT, "이미 2단계 인증을 사용 중입니다"),
     MFA_ENROLL_EXPIRED(HttpStatus.GONE, "등록 시간이 지났습니다. 처음부터 다시 진행해 주세요");

@@ -1,6 +1,7 @@
 package com.mfalab.mfa;
 
 import com.mfalab.mfa.MfaDtos.EnrollConfirmRequest;
+import com.mfalab.mfa.MfaDtos.EnrollConfirmResponse;
 import com.mfalab.mfa.MfaDtos.EnrollStartResponse;
 import com.mfalab.security.AuthUser;
 import jakarta.validation.Valid;
@@ -30,9 +31,10 @@ public class MfaController {
     }
 
     @PostMapping("/enroll/confirm")
-    public ResponseEntity<Void> confirmEnroll(@AuthenticationPrincipal AuthUser authUser,
-                                              @Valid @RequestBody EnrollConfirmRequest request) {
-        enrollService.confirm(authUser.id(), request.code());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<EnrollConfirmResponse> confirmEnroll(@AuthenticationPrincipal AuthUser authUser,
+                                                               @Valid @RequestBody EnrollConfirmRequest request) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(new EnrollConfirmResponse(enrollService.confirm(authUser.id(), request.code())));
     }
 }

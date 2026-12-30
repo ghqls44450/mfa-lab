@@ -12,5 +12,6 @@ export async function startEnroll() {
 }
 
 export async function confirmEnroll(code: string) {
-  await api.post('/api/mfa/enroll/confirm', { code })
+  const res = await api.post<{ recoveryCodes: string[] }>('/api/mfa/enroll/confirm', { code })
+  return res.data.recoveryCodes
 }
