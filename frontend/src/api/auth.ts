@@ -19,6 +19,11 @@ export async function verifyMfa(mfaToken: string, code: string) {
   return res.data
 }
 
+export async function recoverMfa(mfaToken: string, recoveryCode: string) {
+  const res = await api.post<{ accessToken: string }>('/api/auth/mfa/recovery', { mfaToken, recoveryCode })
+  return res.data
+}
+
 export async function logout() {
   await api.post('/api/auth/logout')
 }
