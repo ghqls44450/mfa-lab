@@ -14,15 +14,18 @@ public class MfaVerifyService {
     private final SecretCipher secretCipher;
     private final Totp totp;
     private final MfaAttemptLimiter attemptLimiter;
+    private final RecoveryCodeService recoveryCodeService;
 
     public MfaVerifyService(UserTotpRepository userTotpRepository,
                             SecretCipher secretCipher,
                             Totp totp,
-                            MfaAttemptLimiter attemptLimiter) {
+                            MfaAttemptLimiter attemptLimiter,
+                            RecoveryCodeService recoveryCodeService) {
         this.userTotpRepository = userTotpRepository;
         this.secretCipher = secretCipher;
         this.totp = totp;
         this.attemptLimiter = attemptLimiter;
+        this.recoveryCodeService = recoveryCodeService;
     }
 
     // 로그인할 때 입력한 6자리 코드를 확인한다. 틀리면 예외를 던진다
@@ -37,6 +40,14 @@ public class MfaVerifyService {
         long usedStep = totp.verify(secret, code, userTotp.getLastUsedStep())
                 .orElseThrow(() -> new BusinessException(ErrorCode.MFA_INVALID_CODE));
         userTotp.recordUsedStep(usedStep);
+        attemptLimiter.reset(userId);
+    }
+
+    // 6자리 코드 대신 복구 코드를 확인한다. 시도 횟수는 6자리 코드와 함께 센다
+    @Transactional
+    public void verifyRecoveryCode(Long userId, String recoveryCode) {
+        attemptLimiter.recordAttempt(userId);
+        recoveryCodeService.use(userId, recoveryCode);
         attemptLimiter.reset(userId);
     }
 }
